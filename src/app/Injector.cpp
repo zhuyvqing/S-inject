@@ -111,7 +111,7 @@ namespace XInject
 
             if (processHandle == NULL)
                 return false;
-            LPVOID remoteMemory = VirtualAllocEx(processHandle, nullptr, sizeof(DWORD), MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+            LPVOID remoteMemory = VirtualAllocEx(processHandle, nullptr, sizeof(DWORD), MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
 
             if (remoteMemory == nullptr)
             {
@@ -129,12 +129,12 @@ namespace XInject
             int len = MultiByteToWideChar(CP_UTF8, 0, procName, -1, nullptr, 0);
             if (len == 0)
                 return len;
-            wchar_t* wideStrConverted = new wchar_t[len];
-            MultiByteToWideChar(CP_UTF8, 0, procName, -1, wideStrConverted, len);
+            std::wstring wideStrConverted(len, L'\0');
+            MultiByteToWideChar(CP_UTF8, 0, procName, -1, wideStrConverted.data(), len);
 
-            for (auto l : list)
+            for (const auto& l : list)
             {
-                if (wcsstr(l.processName.c_str(), wideStrConverted))
+                if (wcsstr(l.processName.c_str(), wideStrConverted.c_str()))
                     return l.pid;
             }
             return 0;
@@ -622,7 +622,7 @@ namespace XInject
                     for (ULONG i = 0; i < processInfo->NumberOfThreads; i++)
                     {
                         hThread = OpenThread(
-                            PROCESS_ALL_ACCESS,
+                            THREAD_SET_CONTEXT | THREAD_SUSPEND_RESUME | THREAD_QUERY_INFORMATION,
                             FALSE,
                             reinterpret_cast<DWORD>(processInfo->Threads[i].ClientId.UniqueThread));
                         if (hThread == INVALID_HANDLE_VALUE || hThread == NULL)
@@ -743,7 +743,7 @@ namespace XInject
                     for (ULONG i = 0; i < processInfo->NumberOfThreads; i++)
                     {
                         hThread = OpenThread(
-                            PROCESS_ALL_ACCESS,
+                            THREAD_SET_CONTEXT | THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION,
                             FALSE,
                             reinterpret_cast<DWORD>(processInfo->Threads[i].ClientId.UniqueThread));
                         if (hThread == INVALID_HANDLE_VALUE || hThread == NULL)

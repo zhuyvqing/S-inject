@@ -61,18 +61,27 @@ int main(int argc, char* argv[])
         { // 设置参数
             if (words[i].starts_with("-method"))
             {
+                if (i + 1 >= words.size()) { std::cout << "[!] Missing value for -method\n"; return 1; }
                 method = words[++i];
             }
             else if (words[i].starts_with("-args"))
             {
+                if (i + 1 >= words.size()) { std::cout << "[!] Missing value for -args\n"; return 1; }
                 args = words[++i];
             }
             else if (words[i].starts_with("-pid"))
             {
-                pid = std::stoul(words[++i]);
+                if (i + 1 >= words.size()) { std::cout << "[!] Missing value for -pid\n"; return 1; }
+                try {
+                    pid = std::stoul(words[++i]);
+                } catch (const std::exception&) {
+                    std::cout << "[!] Invalid PID value\n";
+                    return 1;
+                }
             }
             else if (words[i].starts_with("-proc"))
             {
+                if (i + 1 >= words.size()) { std::cout << "[!] Missing value for -proc\n"; return 1; }
                 procName = words[++i];
             }
         }
