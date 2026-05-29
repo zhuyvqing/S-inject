@@ -59,6 +59,7 @@ namespace XInject
             return buffer;
         }
         buffer.assign(tempBuffer.begin(), tempBuffer.end());
+        CloseHandle(hFile);
         return buffer;
     }
 } // namespace XInject
